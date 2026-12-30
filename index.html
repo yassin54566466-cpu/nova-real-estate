@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Real Estate</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#0b1220;color:white}
+header{background:#101b30;padding:20px 8%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:28px;color:#d6ad60;font-weight:bold}
+button{border:0;border-radius:7px;padding:11px 16px;font-weight:bold;cursor:pointer}
+.gold-btn{background:#d6ad60;color:#101b30}
+.hero{padding:75px 8%;min-height:330px;background:linear-gradient(90deg,#081020eF,#08102055),url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1500") center/cover}
+.hero h1{font-size:42px;margin-bottom:15px}
+.gold{color:#d6ad60}
+.search,.admin{background:#101b30;padding:30px 8%}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+input,select,textarea{background:#17243a;color:white;border:1px solid #34445c;padding:13px;border-radius:7px;min-width:0;font:inherit;width:100%}
+.search-row input,.search-row select{flex:1}
+.properties-section{padding:45px 8%}
+.properties{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:22px}
+.card{background:#142139;border:1px solid #263650;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:200px;object-fit:cover}
+.card-info{padding:17px}
+.card-info p{color:#b7c1d0;margin:9px 0}
+.price{color:#d6ad60!important;font-weight:bold;font-size:19px}
+.card-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.card-actions button{flex:1}
+.details-btn{background:#d6ad60;color:#101b30}
+.edit-btn{background:#315d91;color:white}
+.delete-btn{background:#963c43;color:white}
+.admin-form{display:none;background:#142139;padding:20px;border-radius:10px;margin-top:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+textarea{min-height:90px;grid-column:1/-1}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cancel-btn{background:#34445c;color:white}
+footer{text-align:center;background:#101b30;padding:25px;color:#b7c1d0}
+@media(max-width:600px){
+.hero h1{font-size:32px}
+.form-grid{grid-template-columns:1fr}
+textarea{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NOVA.</div>
+<div>
+<button class="gold-btn" onclick="openForm()">+ <span id="addLabel">Add Property</span></button>
+<button class="gold-btn" onclick="changeLanguage()" id="languageButton">العربية</button>
+</div>
+</header>
+
+<section class="hero">
+<h1 id="heroTitle">Find Your <span class="gold">Dream Home</span></h1>
+<p id="heroDescription">Discover the perfect property for your future.</p>
+</section>
+
+<section class="search">
+<h2 id="searchTitle">Find Your Property</h2>
+<div class="search-row">
+<input id="locationInput" placeholder="Location">
+<select id="typeInput">
+<option value="all">All Types</option>
+<option value="Villa">Villa</option>
+<option value="Apartment">Apartment</option>
+<option value="House">House</option>
+</select>
+<input id="maxPriceInput" type="number" placeholder="Maximum Price">
+<button class="gold-btn" onclick="searchProperties()" id="searchButton">Search</button>
+<button class="gold-btn" onclick="renderProperties()" id="resetButton">Show All</button>
+</div>
+</section>
+
+<section class="admin">
+<h2 id="adminTitle">Property Management</h2>
+<p style="color:#b7c1d0;margin-top:8px" id="adminDescription">Add, edit and delete your properties.</p>
+
+<div class="admin-form" id="adminForm">
+<h3 id="formTitle">Add New Property</h3>
+<div class="form-grid">
+<input id="newTitle" placeholder="Property name">
+<input id="newLocation" placeholder="Location">
+<input id="newPrice" type="number" placeholder="Price in EGP">
+<select id="newType">
+<option value="Villa">Villa</option>
+<option value="Apartment">Apartment</option>
+<option value="House">House</option>
+</select>
+<input id="newRooms" type="number" placeholder="Number of rooms">
+<input id="newArea" type="number" placeholder="Area in m²">
+<textarea id="newDescription" placeholder="Property description"></textarea>
+</div>
+<div class="form-actions">
+<button class="gold-btn" onclick="saveProperty()" id="saveButton">Save Property</button>
+<button class="cancel-btn" onclick="closeForm()" id="cancelButton">Cancel</button>
+</div>
+</div>
+</section>
+
+<section class="properties-section">
+<h2 id="propertiesTitle">Featured Properties</h2>
+<div class="properties" id="propertiesContainer"></div>
+</section>
+
+<footer>© 2026 NOVA Real Estate - Demo Project</footer>
+
+<script>
+const imageLibrary={
+Villa:[
+"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1000",
+"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000",
+"https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1000"
+],
+Apartment:[
+"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1000",
+"https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000",
+"https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1000"
+],
+House:[
+"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1000",
+"https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1000",
+"https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1000"
+]
+};
+
+function getImages(type){
+return imageLibrary[type]||imageLibrary.House;
+}
+
+const starterProperties=[
+{title:"Luxury Villa",titleAr:"فيلا فاخرة",location:"Cairo",locationAr:"القاهرة",type:"Villa",price:5000000,rooms:5,area:350,description:"A beautiful luxury villa with a modern design.",descriptionAr:"فيلا فاخرة بتصميم عصري ومساحات واسعة.",images:getImages("Villa")},
+{title:"Modern Apartment",titleAr:"شقة عصرية",location:"New Cairo",locationAr:"القاهرة الجديدة",type:"Apartment",price:2500000,rooms:3,area:160,description:"A modern apartment in a great location.",descriptionAr:"شقة عصرية في موقع مميز.",images:getImages("Apartment")},
+{title:"Alexandria Home",titleAr:"منزل في الإسكندرية",location:"Alexandria",locationAr:"الإسكندرية",type:"House",price:3200000,rooms:4,area:200,description:"A comfortable home in Alexandria.",descriptionAr:"منزل مريح في مدينة الإسكندرية.",images:getImages("House")}
+];
+
+let propertiesData=[];
+try{
+const saved=localStorage.getItem("novaProperties");
+propertiesData=saved?JSON.parse(saved):starterProperties;
+if(!Array.isArray(propertiesData))propertiesData=starterProperties;
+}catch(error){
+propertiesData=starterProperties;
+}
+
+propertiesData=propertiesData.map(p=>({
+...p,
+id:p.id||("nova-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)),
+images:Array.isArray(p.images)&&p.images.length?p.images:getImages(p.type)
+}));
+
+function saveToStorage(){
+localStorage.setItem("novaProperties",JSON.stringify(propertiesData));
+}
+
+saveToStorage();
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
+
+let currentLanguage="en";
+let editingIndex=null;
+
+function renderProperties(list=propertiesData){
+const container=document.getElementById("propertiesContainer");
+container.innerHTML="";
+
+if(!list.length){
+container.innerHTML="<p>No properties found.</p>";
+return;
+}
+
+list.forEach(property=>{
+const index=propertiesData.indexOf(property);
+const title=currentLanguage==="en"?property.title:property.titleAr;
+const location=currentLanguage==="en"?property.location:property.locationAr;
+
+const card=document.createElement("div");
+card.className="card";
+
+const image=document.createElement("img");
+image.src=property.images[0];
+image.alt=title;
+card.appendChild(image);
+
+const info=document.createElement("div");
+info.className="card-info";
+info.innerHTML=`
+<h3>${escapeHTML(title)}</h3>
+<p>📍 ${escapeHTML(location)}</p>
+<p class="price">${Number(property.price).toLocaleString()} EGP</p>
+<div class="card-actions">
+<button class="details-btn" onclick="openPropertyPage(${index})">${currentLanguage==="en"?"Details":"التفاصيل"}</button>
+<button class="edit-btn" onclick="editProperty(${index})">${currentLanguage==="en"?"Edit":"تعديل"}</button>
+<button class="delete-btn" onclick="deleteProperty(${index})">${currentLanguage==="en"?"Delete":"حذف"}</button>
+</div>`;
+card.appendChild(info);
+container.appendChild(card);
+});
+}
+
+function openPropertyPage(index){
+const property=propertiesData[index];
+if(!property)return;
+saveToStorage();
+window.location.href="property.html?id="+encodeURIComponent(property.id);
+}
+
+function openForm(){
+editingIndex=null;
+clearForm();
+document.getElementById("formTitle").textContent="Add New Property";
+document.getElementById("adminForm").style.display="block";
+document.getElementById("adminForm").scrollIntoView({behavior:"smooth"});
+}
+
+function closeForm(){
+document.getElementById("adminForm").style.display="none";
+editingIndex=null;
+clearForm();
+}
+
+function clearForm(){
+["newTitle","newLocation","newPrice","newRooms","newArea","newDescription"].forEach(id=>{
+document.getElementById(id).value="";
+});
+document.getElementById("newType").value="Villa";
+}
+
+function editProperty(index){
+const p=propertiesData[index];
+editingIndex=index;
+document.getElementById("newTitle").value=p.title;
+document.getElementById("newLocation").value=p.location;
+document.getElementById("newPrice").value=p.price;
+document.getElementById("newType").value=p.type;
+document.getElementById("newRooms").value=p.rooms;
+document.getElementById("newArea").value=p.area;
+document.getElementById("newDescription").value=p.description;
+document.getElementById("formTitle").textContent="Edit Property";
+document.getElementById("adminForm").style.display="block";
+document.getElementById("adminForm").scrollIntoView({behavior:"smooth"});
+}
+
+function saveProperty(){
+const title=document.getElementById("newTitle").value.trim();
+const location=document.getElementById("newLocation").value.trim();
+const price=Number(document.getElementById("newPrice").value);
+const type=document.getElementById("newType").value;
+const rooms=Number(document.getElementById("newRooms").value);
+const area=Number(document.getElementById("newArea").value);
+const description=document.getElementById("newDescription").value.trim();
+
+if(!title||!location||!description||price<=0||rooms<=0||area<=0){
+alert("Please complete all fields with valid values.");
+return;
+}
+
+const property={
+id:editingIndex===null?
+("nova-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)):
+propertiesData[editingIndex].id,
+title,titleAr:title,
+location,locationAr:location,
+type,price,rooms,area,
+description,descriptionAr:description,
+images:getImages(type)
+};
+
+if(editingIndex===null){
+propertiesData.push(property);
+}else{
+propertiesData[editingIndex]=property;
+}
+
+saveToStorage();
+closeForm();
+renderProperties();
+alert("Property saved successfully!");
+}
+
+function deleteProperty(index){
+if(!confirm("Are you sure you want to delete this property?"))return;
+propertiesData.splice(index,1);
+saveToStorage();
+renderProperties();
+}
+
+function searchProperties(){
+const location=document.getElementById("locationInput").value.toLowerCase().trim();
+const type=document.getElementById("typeInput").value;
+const maxPrice=Number(document.getElementById("maxPriceInput").value);
+
+const filtered=propertiesData.filter(p=>
+(p.location.toLowerCase().includes(location)||p.locationAr.includes(location))&&
+(type==="all"||p.type===type)&&
+(!maxPrice||p.price<=maxPrice)
+);
+renderProperties(filtered);
+}
+
+function changeLanguage(){
+currentLanguage=currentLanguage==="en"?"ar":"en";
+const ar=currentLanguage==="ar";
+document.documentElement.lang=currentLanguage;
+document.documentElement.dir=ar?"rtl":"ltr";
+
+document.getElementById("languageButton").textContent=ar?"English":"العربية";
+document.getElementById("addLabel").textContent=ar?"إضافة عقار":"Add Property";
+document.getElementById("heroTitle").innerHTML=ar?'اعثر على <span class="gold">منزل أحلامك</span>':'Find Your <span class="gold">Dream Home</span>';
+document.getElementById("heroDescription").textContent=ar?"اكتشف العقار المثالي لمستقبلك.":"Discover the perfect property for your future.";
+document.getElementById("searchTitle").textContent=ar?"ابحث عن عقارك":"Find Your Property";
+document.getElementById("propertiesTitle").textContent=ar?"العقارات المميزة":"Featured Properties";
+document.getElementById("adminTitle").textContent=ar?"إدارة العقارات":"Property Management";
+document.getElementById("adminDescription").textContent=ar?"أضف وعدّل واحذف عقاراتك.":"Add, edit and delete your properties.";
+document.getElementById("searchButton").textContent=ar?"بحث":"Search";
+document.getElementById("resetButton").textContent=ar?"عرض الكل":"Show All";
+document.getElementById("locationInput").placeholder=ar?"الموقع":"Location";
+document.getElementById("maxPriceInput").placeholder=ar?"أقصى سعر":"Maximum Price";
+document.getElementById("typeInput").options[0].text=ar?"كل الأنواع":"All Types";
+renderProperties();
+}
+
+renderProperties();
+</script>
+</body>
+</html>
